@@ -28,23 +28,19 @@ Equality holds if a common minimizing action exists. The gap measures the price 
 
 ## Observed costs
 
-| Decision rule | Mean cost on 64 pairs |
-| --- | ---: |
-| Direct prediction from the common history | 0.68911 |
-| Best common action in hindsight | 0.68517 |
-| Learned policy with a paid preview | **0.63115** |
-| Best separate actions in hindsight, with free knowledge | 0.59932 |
+The two implementations sample different data. Each column averages over its own 64 matched pairs at seed 42.
 
-The preview policy beats the common-action bound by **0.05402** after paying 0.02. The direct policy is already within 0.00395 of that bound. On these pairs, giving a controller one more measurement has more room to help than replacing its classifier with a better one.
+| Decision rule | [C17 run](../results/001-c/summary.json) | [Original pilot](../results/001/summary.json) |
+| --- | ---: | ---: |
+| Direct prediction from the common history | 0.67387 | 0.68911 |
+| Best common action in hindsight | 0.67387 | 0.68517 |
+| Learned policy with a paid preview | **0.61688** | **0.63115** |
+| Best separate actions in hindsight, with free knowledge | 0.58895 | 0.59932 |
 
-The sensor here is unusually informative by construction. This result concerns the archived pairs, prices and finite action set. The bound changes when an action can cheaply detect the decoy internally or the observations are even slightly distinguishable. A different target distribution could erase the practical benefit.
+In the native run, direct prediction already attains the common-action bound. Paying for the preview lowers cost by about 0.057 after the 0.02 fee. More accurate classification of the same observations cannot close that gap.
+
+The sensor here is unusually informative by construction. This result concerns these pairs, prices and finite action set. The bound changes when an action can cheaply detect the decoy internally or the observations are even slightly distinguishable. A different target distribution could erase the practical benefit.
 
 ## Verify the arithmetic
 
-From the repository root, run the following.
-
-```bash
-python -m scripts.pair_bound results/001
-```
-
-The [analysis](../scripts/pair_bound.py) reads the raw branch errors and the recorded deployment price. It checks that paired diagnostics and blind decisions match before computing either minimum. [Unit tests](../tests/test_bound.py) cover common and conflicting minimizers and randomized policies.
+After [building the executable](../README.md#build-and-run), run the full study with seed 42. The [study code](../src/study.c) checks the identical-history constraint, computes each minimum, and writes both bounds under `pair_costs` in `summary.json`. To verify a draw by hand, use the two rows marked `missing` and `noise` with the same index in [episodes.csv](../results/001-c/episodes.csv). Add 0.15 to each sensor MSE before comparing actions.

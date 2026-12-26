@@ -2,7 +2,7 @@
 
 ## 001 · Choose an intervention
 
-**Complete** · [Protocol](research/protocol.md) · [Report](results/001/report.md) · [Replication data](results/001/replications.csv)
+**Complete** · [Protocol](research/protocol.md) · [Report](results/001-c/report.md) · [Replication data](results/001-c/replications.csv)
 
 The preview helped on the sensor pairs. The advantage of explicit diagnosis remains unresolved. All three full adaptive policies struggled on the wave task, where the extra channel was irrelevant. The immediate opportunity is to measure when learned intervention choices stop being trustworthy.
 

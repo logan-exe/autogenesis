@@ -9,3 +9,5 @@ dist/
 runs/
 .ruff_cache/
 .pytest_cache/
+/autogenesis-lab
+/cmake-build-*/

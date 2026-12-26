@@ -1,6 +1,6 @@
 # How Experiment 001 works
 
-[Design before implementation](protocol.md) · [Generator](../autogenesis/tasks.py) · [Network](../autogenesis/network.py) · [Interventions](../autogenesis/experiment.py) · [Controller](../autogenesis/controller.py) · [Scoring](../autogenesis/report.py)
+[Design before implementation](protocol.md) · [Generator](../src/tasks.c) · [Network](../src/network.c) · [Interventions](../src/experiment.c) · [Controller](../src/controller.c) · [Scoring](../src/study.c)
 
 ## 1. Generate a learner and its environment
 
@@ -71,11 +71,11 @@ The shuffled control permutes fit labels before building both the neighbor frequ
 
 The main average treats all six familiar families equally. The transfer score uses wave alone. For each contrast, the scorer computes a within-index average difference, resamples the 64 indices with replacement 5,000 times and reports the 2.5th and 97.5th percentiles. Neither changing the fitting data nor moving to another generator is covered by that interval.
 
-For the eight subsequent refits, the entire pipeline runs again with seeds 101 through 108. The [replication table](../results/001/replications.csv) summarizes these exploratory checks separately from the original pilot. Floating-point results may vary with NumPy and the underlying math libraries.
+For the eight subsequent refits, the entire pipeline runs again with seeds 101 through 108. The [replication table](../results/001-c/replications.csv) summarizes these exploratory checks separately from the original pilot. Floating-point results may vary with the compiler, target architecture and math library. See [native reproducibility](native.md) for the generator and reference tests.
 
 ### Audit files
 
-- [rules.csv](../results/001/rules.csv) ranks the 18 settings by mean search validation MSE.
-- [fit.csv](../results/001/fit.csv) contains the pre-action signals and all seven validation errors per fitting episode.
-- [episodes.csv](../results/001/episodes.csv) uses the same schema with test errors and appends policy choices and costs. Join sensor pairs by `index`. The preview signal is recorded for auditing, even for policies that ignore it.
-- [summary.json](../results/001/summary.json) records the seed, package versions, prices, branch counts, metrics and paired intervals.
+- [rules.csv](../results/001-c/rules.csv) ranks the 18 settings by mean search validation MSE.
+- [fit.csv](../results/001-c/fit.csv) contains the pre-action signals and all seven validation errors per fitting episode.
+- [episodes.csv](../results/001-c/episodes.csv) uses the same schema with test errors and appends policy choices and costs. Join sensor pairs by `index`. The preview signal is recorded for auditing, even for policies that ignore it.
+- [summary.json](../results/001-c/summary.json) records the seed, random generator, prices, branch counts, metrics and paired intervals.
