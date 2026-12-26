@@ -61,7 +61,7 @@ Each pool draws distinct random streams from the root seed, pool ID, index and f
 | Fit | 48 × 6 | 2,016 | Fixed action, standardization, neighbor reference data and per-family costs from **validation** outcomes |
 | Test | 64 × 7 | 3,136 | Final scores and hindsight bound only |
 
-The seven alternatives are evaluated offline for a paired comparison. The decision functions see pre-action features only. The `preview` policy additionally uses its paid signal. No test outcome enters the learned policies. A deployed selector would run only the chosen branch. The code records all 6,016 branch evaluations to make the experimental cost explicit, including no-update branches.
+The seven alternatives are evaluated offline for a paired comparison. The decision functions see pre-action features only. The `preview` policy additionally uses its paid signal. No test outcome enters the learned policies. A deployed selector would run only the chosen branch. The summary counts all 6,016 branch evaluations, including no-update branches. Search scores are aggregated by rule. Fit and test scores are saved per episode.
 
 The action cost is MSE plus 0.15 for sensor deployment. Direct prediction averages action costs over the 11 nearest fit examples, including distance ties. Distance is Euclidean after scaling each coordinate by its fit standard deviation. Diagnosis uses the same neighbors, counts their family frequencies and multiplies that distribution by a table of fit-wide mean costs for each family and action. Both minimize predicted cost. Equal costs favor the first listed action.
 
