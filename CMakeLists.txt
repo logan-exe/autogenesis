@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.16)
+project(autogenesis VERSION 0.2.0 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+option(AG_SANITIZE "Enable address and undefined behavior sanitizers" OFF)
+
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    if(AG_SANITIZE)
+        add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+        add_link_options(-fsanitize=address,undefined)
+    endif()
+elseif(AG_SANITIZE)
+    message(FATAL_ERROR "AG_SANITIZE needs GCC or Clang")
+endif()
+
+add_library(autogenesis_core STATIC
+    src/autodiff.c src/controller.c src/experiment.c
+    src/network.c src/study.c src/tasks.c)
+target_include_directories(autogenesis_core PUBLIC include)
+if(NOT MSVC)
+    target_link_libraries(autogenesis_core PUBLIC m)
+endif()
+
+add_executable(autogenesis src/main.c src/report.c src/figures.c)
+target_link_libraries(autogenesis PRIVATE autogenesis_core)
+install(TARGETS autogenesis RUNTIME DESTINATION bin)
+
+include(CTest)
+if(BUILD_TESTING)
+    foreach(suite IN ITEMS network autodiff experiment controller reference study)
+        add_executable(test_${suite} tests/test_${suite}.c)
+        target_link_libraries(test_${suite} PRIVATE autogenesis_core)
+        add_test(NAME ${suite} COMMAND test_${suite})
+    endforeach()
+    set_tests_properties(reference PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    add_test(NAME help COMMAND autogenesis --help)
+    add_test(NAME invalid_seed COMMAND autogenesis --seed -1)
+    add_test(NAME conflicting_modes COMMAND autogenesis --quick --replicate)
+    set_tests_properties(invalid_seed conflicting_modes PROPERTIES WILL_FAIL TRUE)
+endif()
